@@ -18,7 +18,7 @@ func TestPageHeadForCrawlers(t *testing.T) {
 		return b.String()
 	}
 	latest := render(pageData{IsLatest: true, Canonical: siteURL, Shops: 3, Countries: []string{"BE", "FR"}, Scanned: "now"})
-	for _, want := range []string{`<link rel="canonical" href="` + siteURL + `">`, "from 3 bullion dealers in 2 countries", `"@type": "Dataset"`, `class="intro"`} {
+	for _, want := range []string{`<link rel="canonical" href="` + siteURL + `">`, "from 3 bullion dealers in 2 countries", `"@type": "Dataset"`, `class="intro"`, siteURL + "preview.png"} {
 		if !strings.Contains(latest, want) {
 			t.Errorf("latest page lacks %q", want)
 		}
@@ -43,5 +43,8 @@ func TestWriteCrawlerFiles(t *testing.T) {
 	llms, _ := os.ReadFile(filepath.Join(dir, "llms.txt"))
 	if !strings.Contains(string(llms), siteURL+"api/prices.json") {
 		t.Errorf("llms.txt = %s", llms)
+	}
+	if png, _ := os.ReadFile(filepath.Join(dir, "preview.png")); !strings.HasPrefix(string(png), "\x89PNG") {
+		t.Error("preview.png missing")
 	}
 }
