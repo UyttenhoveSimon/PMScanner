@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -37,6 +38,7 @@ func (l staticLinks) Latest() string { return l.root + "index.html" }
 //	api/prices.json        latest scan's prices
 //	api/prices/ID.json     every scan's prices
 //	sitemap.xml, llms.txt  for search engines and language models
+//	preview.png            the image shown when a link to the page is shared
 func exportSite(dir string, db *store.Store) error {
 	scans, err := db.Scans(scanListLimit)
 	if err != nil {
@@ -113,6 +115,12 @@ func writeJSONFile(path string, v any) error {
 	return os.WriteFile(path, b, 0o644)
 }
 
+// preview is a 1200x630 crop of docs/screenshot.png, served from the site
+// itself so link previews do not depend on raw.githubusercontent.com.
+//
+//go:embed docs/preview.png
+var preview []byte
+
 // siteURL is where the Pages workflow publishes the export. Only the latest
 // scan is indexed: past scans are the same page with older prices.
 const siteURL = "https://uyttenhovesimon.github.io/PMScanner/"
@@ -142,6 +150,9 @@ available as JSON.
 - [GitHub repository](https://github.com/UyttenhoveSimon/PMScanner): the scraper, the list of shops, VAT rules by country
 `
 	if err := os.WriteFile(filepath.Join(dir, "sitemap.xml"), []byte(sitemap), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "preview.png"), preview, 0o644); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(dir, "llms.txt"), []byte(llms), 0o644)
